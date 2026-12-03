@@ -148,6 +148,15 @@ w("app/src/main/res/drawable/ic_launcher.xml", """
 </vector>
 """)
 
+# اگر icon.png کنار setup.py باشد، به‌جای آیکون پیش‌فرض استفاده می‌شود
+ICON_SRC = os.path.join(HERE, "icon.png")
+if os.path.exists(ICON_SRC):
+    xml_icon = os.path.join(HERE, OUT, "app/src/main/res/drawable/ic_launcher.xml")
+    if os.path.exists(xml_icon):
+        os.remove(xml_icon)
+    shutil.copyfile(ICON_SRC, os.path.join(HERE, OUT, "app/src/main/res/drawable/ic_launcher.png"))
+    print("آیکون سفارشی icon.png استفاده شد.")
+
 w("app/src/main/assets/index.html", """
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
