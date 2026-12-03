@@ -8,7 +8,7 @@ import os
 import shutil
 import sys
 
-PKG = "com.sahpor"          # شناسه برنامه (اگر خواستی عوض کن)
+PKG = "com.shapor"          # شناسه برنامه (اگر خواستی عوض کن)
 APP_NAME = "شاپور"
 OUT = "android"
 
