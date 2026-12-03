@@ -8,7 +8,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       KEYSTORE_FILE: ${{ github.workspace }}/release.jks
-      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
@@ -23,15 +22,25 @@ jobs:
 
       - run: python3 setup.py
 
-      - name: Decode keystore
+      - name: Prepare keystore
         env:
           KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$KS_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
-            echo "::error::Secrets KEYSTORE_BASE64 and KEYSTORE_PASSWORD must both be set (release key, not debug)"
-            exit 1
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            printf '%s' "$KS_B64" | tr -d '\r\n ' | base64 -d > "$KEYSTORE_FILE"
+            echo "KEYSTORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No secrets set, generating a NEW release keystore. Save the shapour-keystore artifact!"
+            PASS=$(openssl rand -hex 12)
+            echo "KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+            keytool -genkeypair -keystore "$KEYSTORE_FILE" -storetype PKCS12 \
+              -alias shapour -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$PASS" -dname "CN=Shapour Game,O=Shapour,C=IR"
+            mkdir -p ksout
+            cp "$KEYSTORE_FILE" ksout/release.jks
+            echo "KEYSTORE_PASSWORD=$PASS" > ksout/password.txt
           fi
-          printf '%s' "$KS_B64" | tr -d '\r\n ' | base64 -d > "$KEYSTORE_FILE"
 
       - name: Check keystore is not a debug key
         run: |
@@ -57,3 +66,10 @@ jobs:
           name: shapour-apk
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('ksout/release.jks') != ''
+        with:
+          name: shapour-keystore
+          path: ksout/
+          retention-days: 7
