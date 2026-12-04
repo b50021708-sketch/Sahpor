@@ -548,13 +548,13 @@ function win(){if(!$('#game').classList.contains('on'))return;const m=MODES[L.mi
  openModal('win',{gain,chBonus,first});if(gain+chBonus)setTimeout(()=>{setCoins(gain+chBonus);sfx.coin();},600);}
 
 const PACKS=[
- {id:'starter',name:'بسته شروع',coins:1500,price:49000,icon:'🎁',tag:'فقط یک‌بار · ۵۰٪ تخفیف',once:true,hot:true},
- {id:'c300',name:'مشت سکه',coins:300,price:29000,icon:'🪙'},
- {id:'c900',name:'کیسه سکه',coins:900,price:69000,icon:'💰',tag:'+۱۰٪ هدیه'},
- {id:'c2400',name:'صندوقچه',coins:2400,price:149000,icon:'🧰',tag:'پرفروش',hot:true},
- {id:'c6500',name:'گنجینه شاپور',coins:6500,price:299000,icon:'💎',tag:'بهترین ارزش'},
- {id:'c16000',name:'خزانه شاهی',coins:16000,price:599000,icon:'👑',tag:'+۳۳٪ هدیه'},
- {id:'vip',name:'اشتراک طلایی',coins:1000,price:199000,icon:'⭐',tag:'سکه مراحل ×۲ + تم طلایی',once:true,vip:true}
+ {id:'starter',sku:'coin_1500',name:'بسته شروع',coins:1500,price:49000,icon:'🎁',tag:'فقط یک‌بار · ۵۰٪ تخفیف',once:true,hot:true},
+ {id:'c300',sku:'coin_300',name:'مشت سکه',coins:300,price:29000,icon:'🪙'},
+ {id:'c900',sku:'coin_900',name:'کیسه سکه',coins:900,price:69000,icon:'💰',tag:'+۱۰٪ هدیه'},
+ {id:'c2400',sku:'coin_2400',name:'صندوقچه',coins:2400,price:149000,icon:'🧰',tag:'پرفروش',hot:true},
+ {id:'c6500',sku:'coin_6500',name:'گنجینه شاپور',coins:6500,price:299000,icon:'💎',tag:'بهترین ارزش'},
+ {id:'c16000',sku:'coin_16000',name:'خزانه شاهی',coins:16000,price:599000,icon:'👑',tag:'+۳۳٪ هدیه'},
+ {id:'vip',sku:'Premium',name:'اشتراک طلایی',coins:1000,price:199000,icon:'⭐',tag:'سکه مراحل ×۲ + تم طلایی',once:true,vip:true}
 ];
 
 /* پل ارتباطی خرید با کد اندروید مایکت (MyketBridge) */
@@ -597,7 +597,7 @@ $('#modal').addEventListener('click',e=>{
   const pack=$('#modal').dataset.name==='buy'&&PACKS.find(p=>$('#sheet h3').textContent.includes(p.name));
   if(!pack)return;
   const btn=e.target;btn.disabled=true;btn.textContent='در حال اتصال به مایکت…';
-  IAP.purchase(pack.id).then(r=>{
+  IAP.purchase(pack.sku).then(r=>{
    btn.disabled=false;btn.textContent='پرداخت با مایکت';
    if(r.ok){
     grant(pack);
